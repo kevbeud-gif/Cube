@@ -460,6 +460,11 @@ function load(n){
   g.quaternion.copy(rq());b.position.copy(g.position);b.quaternion.copy(g.quaternion);world.addBody(b);scene.add(g);pieces.push(p)});
  ptime=0;pmoves=0;started=true;hud();tutoStep(mode=='tuto'?0:-1)}
 
+/* rappel des pièces : toutes les pièces non posées reviennent en arc à côté du patron, face au joueur */
+function recallPieces(){if(!pieces.length||won)return;const{p:hp,d}=headPose(),hx=Math.hypot(d.x,d.z);let fx=FX,fz=FZ;if(hx>.15){fx=d.x/hx;fz=d.z/hx}const RX=-fz,RZ=fx;let n=0;
+ pieces.forEach((p,i)=>{if(p.placed||p.held)return;if(!p.inW){world.addBody(p.body);p.inW=true}const side=i%2?1:-1,j=i>>1,col=Math.floor(j/3)%3,row=j%3,lat=W*S/2+.15+col*.13,back=.05+col*.06+(j>=9?.12:0);
+  p.g.position.set(BX+RX*side*lat-fx*back,TY+.03+row*.13,BZ+RZ*side*lat-fz*back);p.body.position.copy(p.g.position);p.body.quaternion.copy(p.g.quaternion);p.body.velocity.set(0,0,0);p.body.angularVelocity.set(0,0,0);p.body.wakeUp();n++});
+ if(n){toast('🧲 '+n+' pièce'+(n>1?'s':'')+' rappelée'+(n>1?'s':''));[520,780].forEach((f,i)=>setTimeout(()=>beep(f),i*80));ctrls.forEach(c=>buzz(c,.4))}}
 /* ---------- logique ---------- */
 function lock(p){
  const m0=new THREE.Matrix4().makeRotationFromQuaternion(p.g.quaternion).elements,e=new Array(16).fill(0),used=[];e[15]=1;for(let c=0;c<3;c++){let bi=0;for(let i=1;i<3;i++)if(Math.abs(m0[c*4+i])>Math.abs(m0[c*4+bi]))bi=i;if(used.includes(bi))return false;used.push(bi);e[c*4+bi]=Math.sign(m0[c*4+bi])}const r=new THREE.Matrix4().fromArray(e);
@@ -565,7 +570,7 @@ function hud(){
  if(mode=='lvl'&&SV.done[level]){x.fillStyle='#ffd24a';x.font='20px sans-serif';x.fillText('Record '+fmt(SV.done[level].t)+' · '+SV.done[level].m+' prises',26,190);stars(x,430,184,SV.done[level].s,26)}
  if(mode=='ch'){x.fillStyle='#ffd24a';x.font='20px sans-serif';x.fillText('Temps du run '+fmt(SV.ch.t+ptime)+(SV.ch.best?' · Record '+fmt(SV.ch.best):''),26,190)}
  x.fillStyle='#aab';x.font='19px sans-serif';
- ['Gâchette : saisir · Grip : déplacer le patron','A : recommencer · B : suivant · X : recentrer','Y : menu · Sticks : niveau / rotation'].forEach((s,i)=>x.fillText(s,26,232+i*28));
+ ['Gâchette : pièces · Grip : socle · Clic stick : rappel','A : recommencer · B : suivant · X : recentrer','Y : menu · Sticks : niveau / rotation'].forEach((s,i)=>x.fillText(s,26,232+i*28));
  HP.t.needsUpdate=true}
 function drawChWin(){const x=WP.x;x.clearRect(0,0,512,256);cardBg(x,512,256,30);x.textAlign='center';x.textBaseline='middle';
  const g=x.createLinearGradient(80,0,432,0);g.addColorStop(0,'#7ee8ff');g.addColorStop(.5,'#ffd24a');g.addColorStop(1,'#ff8fd1');x.fillStyle=g;x.font='italic 900 44px sans-serif';x.fillText('CHALLENGE TERMINÉ !',256,56,480);
@@ -581,9 +586,9 @@ let tstep=-1,tT=0;
 const TS=[['Bienvenue dans CUBE !','Remplis les cubes fantômes du patron avec les pièces.'],
  ['Saisir une pièce','Approche ta main et maintiens la GÂCHETTE.'],
  ['Poser la pièce','Tourne-la, place-la sur le patron puis relâche.'],
- ['Tourner le patron','GRIP près du patron, ou stick droit à gauche / droite.'],
+ ['Déplacer le socle','Maintiens le GRIP : le socle suit ta main. Stick droit : quart de tour.'],
  ['Termine le puzzle !','Place la dernière pièce.'],
- ['Tutoriel terminé !','Y : menu · X : recentrer · B : niveau 1. À toi !']];
+ ['Tutoriel terminé !','Clic d\'un stick : rappeler les pièces · Y : menu · B : niveau 1']];
 function tutoStep(n){tstep=n;tT=0;const on=n>=0;TP.m.visible=on&&R.xr.isPresenting;if(!on)return;
  const d=TS[n];
  const x=TP.x;x.clearRect(0,0,640,200);cardBg(x,640,200,30);x.fillStyle='rgba(80,140,255,.9)';rr(x,24,24,64,64,18);x.fill();
@@ -621,26 +626,30 @@ function gripTick(dt){ctrls.forEach(c=>{const u=c.userData,gp=u.src&&u.src.gamep
 const ctrls=[0,1].map(i=>{const c=R.xr.getController(i);
  c.addEventListener('connected',e=>c.userData.src=e.data);
  c.addEventListener('selectstart',()=>{c.userData.sel=1;if(inCredits){if(credRoll)return stopCredits();if(c.userData.chv)credClick(c.userData.chv);return}if(menuOpen){if(!hubGrab(c))editTrigger(c);return}vrGrab(c)});
- c.addEventListener('squeezestart',()=>{c.userData.sel=1;if(inCredits)return;if(menuOpen){if(!hubGrab(c))editTrigger(c);return}if(!boardGrab(c))vrGrab(c)});
- ['selectend','squeezeend'].forEach(t=>c.addEventListener(t,()=>{c.userData.sel=0;c.userData.paint=null;vrRel(c)}));
+ c.addEventListener('squeezestart',()=>{c.userData.sel=1;if(inCredits)return;if(menuOpen){if(hubView=='edit')gridGrab(c);return}boardGrab(c)});
+ c.addEventListener('selectend',()=>{c.userData.sel=0;c.userData.paint=null;trigRel(c)});
+ c.addEventListener('squeezeend',()=>{c.userData.sel=0;gripRel(c)});
  makeGripper(c,i);c.userData.sel=0;
  const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),new THREE.LineBasicMaterial({color:0x66ddff}));l.visible=false;c.add(l);c.userData.laser=l;
  c.userData.vel=new THREE.Vector3;c.userData.pp=new THREE.Vector3;scene.add(c);return c});
 function vrGrab(c){if(menuOpen)return;
  if(c.userData.p)return;c.updateMatrixWorld(true);const cp=new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);let best=null,bd=.13;
  pieces.forEach(p=>{p.g.updateMatrixWorld(true);p.g.children.forEach(m=>{const d=m.getWorldPosition(new THREE.Vector3).distanceTo(cp);if(d<bd){bd=d;best=p}})});
- if(best&&!best.held){grab(best,{c,off:c.matrixWorld.clone().invert().multiply(best.g.matrixWorld)});c.userData.p=best;buzz(c)}else if(!best)boardGrab(c)}
-function vrRel(c){if(c.userData.hp){hubRelease(c);return}if(bh&&bh.c===c){boardRel();return}const p=c.userData.p;if(!p)return;c.userData.p=null;if(p.held)release(p,c.userData.vel.clone())}
+ if(best&&!best.held){grab(best,{c,off:c.matrixWorld.clone().invert().multiply(best.g.matrixWorld)});c.userData.p=best;buzz(c)}}
+function trigRel(c){if(c.userData.hp){hubRelease(c);return}const p=c.userData.p;if(!p)return;c.userData.p=null;if(p.held)release(p,c.userData.vel.clone())}
+function gripRel(c){if(gh&&gh.c===c){gh=null;buzz(c,.3)}if(bh&&bh.c===c)boardRel()}
+function vrRel(c){if(gh&&gh.c===c){gh=null;buzz(c,.3);return}if(c.userData.hp){hubRelease(c);return}if(bh&&bh.c===c){boardRel();return}const p=c.userData.p;if(!p)return;c.userData.p=null;if(p.held)release(p,c.userData.vel.clone())}
 const prev={};
 function pad(){const ss=R.xr.getSession();if(!ss)return;
  ss.inputSources.forEach(s=>{const b=s.gamepad&&s.gamepad.buttons;if(!b)return;const Lf=s.handedness=='left';
   [4,5].forEach(i=>{const k=s.handedness+i,d=b[i]&&b[i].pressed;if(d&&!prev[k]){
    if(inCredits)stopCredits();
-   else if(Lf&&i==4){needAlign=true;if(menuOpen)hubPlace();else{placeHere(true);toast('📍 Patron recentré')}}
+   else if(Lf&&i==4){needAlign=true;if(menuOpen){if(hubView=='edit')gridReset();hubPlace()}else{placeHere(true);toast('📍 Patron recentré')}}
    else if(Lf)toggleMenu();
    else if(menuOpen&&hubView=='edit'&&!Lf&&i==4){eValidPiece();goView('edit')}
    else if(menuOpen){if(hubView!='main')goView('main');else if(hubFromGame)toggleMenu(false)}
    else if(i==4)load();else nextP()}prev[k]=d});
+  {const k3=s.handedness+'c',d3=b[3]&&b[3].pressed;if(d3&&!prev[k3]&&!menuOpen&&!inCredits)recallPieces();prev[k3]=d3}
   const a=s.gamepad.axes,k2=s.handedness+'s',d2=Math.abs(a[2]||0)>.7;
   if(d2&&!prev[k2]&&inCredits)setCredTrack(credIdx+(a[2]>0?1:-1));
   else if(d2&&!prev[k2]&&menuOpen&&hubView=='edit'){eColor(a[2]>0?1:-1);goView('edit')}
@@ -704,7 +713,6 @@ function ctrlYaw(c){const q=new THREE.Quaternion;c.getWorldQuaternion(q);const f
 function boardGrab(c){
  if(menuOpen||bh||spin)return false;
  const cp=new THREE.Vector3().setFromMatrixPosition(c.matrixWorld);
- if(Math.hypot(cp.x-BX,cp.z-BZ)>W*S/2+.45||cp.y<org.y-.3||cp.y>org.y+W*S+.45)return false;
  const base=[[ol,ol.position.clone(),ol.quaternion.clone()],[pl,pl.position.clone(),pl.quaternion.clone()]];
  Object.values(ghosts).forEach(g=>base.push([g,g.position.clone(),null]));
  const seen=new Set;occ.forEach(p=>{if(!seen.has(p)){seen.add(p);base.push([p.g,p.g.position.clone(),p.g.quaternion.clone()])}});
@@ -925,7 +933,7 @@ function hubAct(id){
  if(id=='lv')return goView('lv');
  if(id=='tro')return goView('tro');
  if(id=='cus')return goView('cus');
- if(id=='make'){if(!EDV.cells.size)eMsg('Gâchette dans la grille : ajoute ou retire des cubes.',null);return goView('edit')}
+ if(id=='make'){gridReset();if(!EDV.cells.size)eMsg('Gâchette dans la grille : ajoute ou retire des cubes.',null);return goView('edit')}
  if(id=='ecut'){eCut();return goView('edit')}
  if(id=='epiece'){eValidPiece();return goView('edit')}
  if(id=='ecol'){eColor(1);return goView('edit')}
@@ -1018,7 +1026,12 @@ function eUndo(){const cs=eCurCells();if(cs.length){cs.forEach(c=>{EDV.cells.del
  else if(EDV.cur>0){EDV.cur--;eMsg('Pièce '+(EDV.cur+1)+' reprise : tu peux la modifier, puis la revalider.',null)}else{eMsg('Rien à défaire.',null)}eDraw()}
 function editTrigger(c){if(hubView!='edit')return false;c.updateMatrixWorld(true);const cell=eCellAt(tipOf(c));if(!cell)return false;
  const op=EDV.cells.has(eKey(cell))?'del':'add';c.userData.paint={op,last:eKey(cell)};eApply(cell,op);buzz(c,.4);return true}
-function editTick(){if(hubView!='edit'||!menuOpen){eGhost.visible=false;return}let shown=false;
+let gh=null;
+function gridGrab(c){if(gh)return false;c.updateMatrixWorld(true);EGR.updateMatrixWorld(true);gh={c,off:c.matrixWorld.clone().invert().multiply(EGR.matrixWorld)};buzz(c,.5);tick(.05,600);return true}
+function gridHold(){if(!gh)return;if(!menuOpen||hubView!='edit'){gh=null;return}gh.c.updateMatrixWorld(true);HUB.updateMatrixWorld(true);
+ const m=new THREE.Matrix4().multiplyMatrices(HUB.matrixWorld.clone().invert(),new THREE.Matrix4().multiplyMatrices(gh.c.matrixWorld,gh.off));m.decompose(EGR.position,EGR.quaternion,new THREE.Vector3);EGR.updateMatrixWorld(true)}
+function gridReset(){gh=null;EGR.position.set(0,0,0);EGR.quaternion.identity()}
+function editTick(){gridHold();if(hubView!='edit'||!menuOpen){eGhost.visible=false;return}let shown=false;
  if(EDV.flash){const u=(performance.now()-EDV.flash.t0)/600,s=ES();eMeshes.forEach((m,k)=>{if(EDV.own.get(k)===EDV.flash.i)m.scale.setScalar(s*.96*(u<1?1+Math.sin(u*Math.PI)*.18:1))});if(u>=1)EDV.flash=null}
  ctrls.forEach(c=>{c.updateMatrixWorld(true);const cell=eCellAt(tipOf(c)),u=c.userData;
   if(u.paint&&cell&&eKey(cell)!=u.paint.last){u.paint.last=eKey(cell);eApply(cell,u.paint.op);buzz(c,.2)}
@@ -1040,7 +1053,7 @@ function drawEditBoard(B){const x=B.x;bgBoard(x,1024,768);kicker(x,'ÉDITEUR DE 
  rr(x,56,296,912,110,18);x.fillStyle=EDV.ok===true?'rgba(46,204,64,.18)':EDV.ok===false?'rgba(255,64,96,.18)':'rgba(126,232,255,.08)';x.fill();x.fillStyle='#fff';x.font='bold 27px sans-serif';
  const words=EDV.msg.split(' ');let line='',y=340;words.forEach(w=>{if(x.measureText(line+w).width>870){x.fillText(line,76,y);line='';y+=36}line+=w+' '});x.fillText(line,76,y);
  kicker(x,'COMMENT FAIRE',56,450);
- ['1. Gâchette dans la grille : pose les cubes de ta pièce (bord blanc).','   Maintiens la gâchette et bouge la main pour peindre.','2. COULEUR (ou stick gauche/droite) : choisis sa couleur.','3. VALIDER PIÈCE (ou bouton A) : elle reste en place avec sa couleur.','4. ENREGISTRER : le jeu vérifie que le puzzle a une solution.','DÉFAIRE reprend une pièce · DÉCOUPE AUTO coupe la forme pour toi.'].forEach((t,i)=>{x.fillStyle=i%2&&i<4?'#8fa6cc':'#cfe0ff';x.font=(i%2&&i<4?'22px':'25px')+' sans-serif';x.fillText(t,56,494+i*42,912)});
+ ['1. Gâchette dans la grille : pose les cubes · GRIP : prends la grille.','   Maintiens la gâchette et bouge la main pour peindre.','2. COULEUR (ou stick gauche/droite) : choisis sa couleur.','3. VALIDER PIÈCE (ou bouton A) : elle reste en place avec sa couleur.','4. ENREGISTRER : le jeu vérifie que le puzzle a une solution.','DÉFAIRE reprend une pièce · DÉCOUPE AUTO coupe la forme pour toi.'].forEach((t,i)=>{x.fillStyle=i%2&&i<4?'#8fa6cc':'#cfe0ff';x.font=(i%2&&i<4?'22px':'25px')+' sans-serif';x.fillText(t,56,494+i*42,912)});
  B.t.needsUpdate=true}
 
 /* ===================== ÉCRAN D'ACCUEIL 3D : « CUBE » et « VR » écrits avec des pièces ===================== */
