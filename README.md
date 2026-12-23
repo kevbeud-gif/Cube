@@ -15,6 +15,10 @@ Puis touche **CUBE** ou **VR** à l'écran pour entrer dans le jeu.
 
 La progression est enregistrée dans le navigateur. Elle est conservée lors des mises à jour tant que l'adresse reste la même.
 
+## Jouer allongé
+
+Aucun réglage à faire : allonge-toi, regarde devant toi et fais un **appui long sur le bouton Meta** (réinitialiser la vue). Le jeu se réoriente tout seul face à toi. Assis ou debout, même geste : tout revient en position normale. Le bouton **X** fait la même chose.
+
 ## Contenu
 
 - 100 niveaux de campagne et un mode Challenge de 100 niveaux, tous vérifiés comme solubles.

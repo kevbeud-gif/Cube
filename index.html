@@ -632,7 +632,7 @@ function pad(){const ss=R.xr.getSession();if(!ss)return;
  ss.inputSources.forEach(s=>{const b=s.gamepad&&s.gamepad.buttons;if(!b)return;const Lf=s.handedness=='left';
   [4,5].forEach(i=>{const k=s.handedness+i,d=b[i]&&b[i].pressed;if(d&&!prev[k]){
    if(inCredits)stopCredits();
-   else if(Lf&&i==4){if(menuOpen)hubPlace();else{placeHere(true);toast('📍 Patron recentré')}}
+   else if(Lf&&i==4){needAlign=true;if(menuOpen)hubPlace();else{placeHere(true);toast('📍 Patron recentré')}}
    else if(Lf)toggleMenu();
    else if(menuOpen){if(hubView!='main')goView('main');else if(hubFromGame)toggleMenu(false)}
    else if(i==4)load();else nextP()}prev[k]=d});
@@ -642,19 +642,41 @@ function pad(){const ss=R.xr.getSession();if(!ss)return;
   else if(d2&&!prev[k2]&&!menuOpen){if(Lf)a[2]>0?nextP():prevP();else turnBoard(a[2]>0?1:-1)}prev[k2]=d2})}
 async function go(mr){try{if(!navigator.xr)throw new Error('WebXR absent');ac=ac||new AudioContext;ac.resume();const s=await navigator.xr.requestSession(mr?'immersive-ar':'immersive-vr',{optionalFeatures:['local-floor']});
  SV.st.sessions++;save();music(true);pendingPlace=8;showTitle(false);setGameVisible(true);scene.background=mr?null:bgc;scene.fog=mr?null:fog0;floor.visible=!mr;$('home').classList.add('hide');
- s.addEventListener('end',()=>{music(false);scene.background=bgc;scene.fog=fog0;floor.visible=true;toggleMenu(false);stopCredits(true);TP.m.visible=false;showHome(true)});
- R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s)}catch(e){$('hint').innerHTML=navigator.xr?'La VR n\'a pas pu démarrer : '+e.message:'Ouvre ce site dans le <b>navigateur du Meta Quest</b> pour jouer en VR'}}
+ s.addEventListener('end',()=>{XBASE=XOFF=null;LYING=false;music(false);scene.background=bgc;scene.fog=fog0;floor.visible=true;toggleMenu(false);stopCredits(true);TP.m.visible=false;showHome(true)});
+ R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);
+ XBASE=R.xr.getReferenceSpace();XOFF=null;LYING=false;needAlign=true;if(XBASE&&XBASE.addEventListener)XBASE.addEventListener('reset',()=>{needAlign=true})}catch(e){$('hint').innerHTML=navigator.xr?'La VR n\'a pas pu démarrer : '+e.message:'Ouvre ce site dans le <b>navigateur du Meta Quest</b> pour jouer en VR'}}
 $('home').addEventListener('pointermove',e=>{titleHov=titlePick(e)});
 $('home').addEventListener('click',e=>{if(e.target.id=='svBtn')return;beep(660);go(false)});
 $('svBtn').onclick=e=>{e.stopPropagation();openStats()};
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
+
+/* ===== JEU ALLONGÉ : la vue suit la réinitialisation Meta (appui long sur le bouton Meta) =====
+   À chaque réinitialisation (et à l'entrée en VR), on lit la position de la tête.
+   Tête droite : rien ne change. Tête inclinée (allongé, sur le côté…) : tout l'espace du jeu est
+   réorienté pour que ta tête soit « droite » dans le jeu, comme si tu étais assis. */
+let XBASE=null,XOFF=null,LYING=false,needAlign=false,alignPlace=0;
+const seatedLike=()=>SV.seated||LYING;
+if(window.XRFrame&&!XRFrame.prototype.__cube){const P=XRFrame.prototype,gvp=P.getViewerPose,gp=P.getPose;P.__cube=1;P.__gvp=gvp;
+ P.getViewerPose=function(s){return gvp.call(this,s===XBASE&&XOFF?XOFF:s)};
+ P.getPose=function(a,s){return gp.call(this,a,s===XBASE&&XOFF?XOFF:s)}}
+function alignFromPose(t){ // t : pose de la tête dans l'espace de base {position,orientation}
+ const q=new THREE.Quaternion(t.orientation.x,t.orientation.y,t.orientation.z,t.orientation.w),pos=new THREE.Vector3(t.position.x,t.position.y,t.position.z);
+ const up=new THREE.Vector3(0,1,0).applyQuaternion(q);
+ if(up.y>.6)return null; // tête à peu près droite : suivi normal
+ const Hb=new THREE.Matrix4().compose(pos,q,new THREE.Vector3(1,1,1)),Hn=new THREE.Matrix4().makeTranslation(0,1.15,0);
+ const T=Hb.multiply(Hn.invert()),tp=new THREE.Vector3,tq=new THREE.Quaternion;T.decompose(tp,tq,new THREE.Vector3);return{tp,tq}}
+function xrAlignTick(frame){if(!needAlign||!frame||!XBASE)return;const vp=XRFrame.prototype.__gvp?XRFrame.prototype.__gvp.call(frame,XBASE):frame.getViewerPose(XBASE);if(!vp)return;
+ needAlign=false;const a=alignFromPose(vp.transform),was=LYING;
+ if(a){XOFF=XBASE.getOffsetReferenceSpace(new XRRigidTransform({x:a.tp.x,y:a.tp.y,z:a.tp.z},{x:a.tq.x,y:a.tq.y,z:a.tq.z,w:a.tq.w}));LYING=true}else{XOFF=null;LYING=false}
+ if(!pendingPlace)alignPlace=3;if(LYING!=was)setTimeout(()=>toast(LYING?'🛏 Vue adaptée : position allongée':'🪑 Vue adaptée : position assise / debout'),pendingPlace?1500:0)}
+function alignPlaceTick(){if(alignPlace&&--alignPlace==0){ctrls.forEach(c=>vrRel(c));placeHere(true);if(menuOpen){hubPlace();buildHub()}}}
 
 /* ---------- position par rapport au casque (debout / assis) ---------- */
 function headPose(){const p=new THREE.Vector3,d=new THREE.Vector3;p.setFromMatrixPosition(cam.matrixWorld);cam.getWorldDirection(d);return{p,d}}
 function placeHere(keep){
  const{p,d}=headPose(),hx=Math.hypot(d.x,d.z);
  if(hx>.15){FX=d.x/hx;FZ=d.z/hx}
- const dist=SV.seated?.42:.52,drop=SV.seated?.36:.48;
+ const dist=seatedLike()?.42:.52,drop=seatedLike()?.36:.48;
  BX=p.x+FX*dist;BZ=p.z+FZ*dist;TY=Math.max(.25,p.y-drop);
  tgt.set(BX,TY+.1,BZ);placePanels(p);
  if(keep&&pieces.length){const dx=BX-pl.position.x,dy=TY+.01-pl.position.y,dz=BZ-pl.position.z;moveAll(dx,dy,dz)}else load()}
@@ -795,8 +817,8 @@ function buildHub(){const ed=hubView=='edit';padG.position.set(ed?.36:0,0,ed?.06
   hubItems.push({o,g,ped,ring,home,L,held:null,ret:0,sel:-1,hov:0,sc:0,i,q0:new THREE.Quaternion().setFromEuler(new THREE.Euler(.35,-o.phi*Math.PI/180*.6,0))})});
  drawBoards();faceUser()}
 function faceUser(){const eye=new THREE.Vector3(0,.5,hubD);[BL,BR,LOGO,PADL].forEach(b=>b.m.lookAt(HUB.localToWorld(eye.clone())));LBL.forEach(l=>{if(l.m.visible)l.m.lookAt(HUB.localToWorld(eye.clone()))})}
-function hubPlace(){const{p,d}=headPose();d.y=0;if(d.lengthSq()<1e-4)d.set(FX,0,FZ);d.normalize();hubD=SV.seated?.36:.42;
- HUB.position.copy(p).addScaledVector(d,hubD);HUB.position.y=p.y-(SV.seated?.42:.5);HUB.rotation.set(0,Math.atan2(-d.x,-d.z),0);HUB.updateMatrixWorld(true);
+function hubPlace(){const{p,d}=headPose();d.y=0;if(d.lengthSq()<1e-4)d.set(FX,0,FZ);d.normalize();hubD=seatedLike()?.36:.42;
+ HUB.position.copy(p).addScaledVector(d,hubD);HUB.position.y=p.y-(seatedLike()?.42:.5);HUB.rotation.set(0,Math.atan2(-d.x,-d.z),0);HUB.updateMatrixWorld(true);
  hubItems.forEach(h=>{h.home=homeOf(h.o)});faceUser();
  TO.m.position.copy(HUB.localToWorld(new THREE.Vector3(0,.42,0)));TO.m.lookAt(p)}
 /* ---------- panneaux : profil, objectifs, trophées, titres ---------- */
@@ -1155,7 +1177,7 @@ const clock=new THREE.Clock;let hudT=0;
 syncHome();placePanels(new THREE.Vector3(BX,TY+.5,BZ+.55));load(level);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
 showTitle(true);
-R.setAnimationLoop(()=>{
+R.setAnimationLoop((tm,frame)=>{xrAlignTick(frame);alignPlaceTick();
  const dt=Math.min(clock.getDelta(),.05)||.016;DT=dt;pad();
  const playing=R.xr.isPresenting&&!menuOpen&&!inCredits;audioTick(dt);
  if(playing&&!won&&started){ptime+=dt;SV.st.time+=dt;hudT+=dt;if(hudT>1){hudT=0;hud();if(Math.random()<.1)save()}}
