@@ -8,9 +8,9 @@ Ouvre cette adresse dans le navigateur du casque :
 
 **https://kevbeud-gif.github.io/Cube/**
 
-Puis touche « Jouer en VR » ou « Réalité mixte ».
+Puis touche **CUBE** ou **VR** à l'écran pour entrer dans le jeu.
 
-- `index.html` : version actuelle (menu VR physique, trophées, XP, titres).
+- `index.html` : version actuelle (menu VR physique, éditeur dans le casque, trophées, XP, titres).
 - `CUBE_v1.html` : version précédente.
 
 La progression est enregistrée dans le navigateur. Elle est conservée lors des mises à jour tant que l'adresse reste la même.
@@ -18,7 +18,7 @@ La progression est enregistrée dans le navigateur. Elle est conservée lors des
 ## Contenu
 
 - 100 niveaux de campagne et un mode Challenge de 100 niveaux, tous vérifiés comme solubles.
-- Éditeur de puzzles avec validation.
+- Éditeur de puzzles dans le casque : pièce **CRÉER** du menu, puis gâchette dans la grille pour ajouter des cubes, **DÉCOUPER**, **ENREGISTRER**. Les créations se jouent dans **PERSO**.
 - Trophées (Bronze, Argent, Or, Uniques), niveau joueur et titres.
 
 ## Crédits
