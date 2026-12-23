@@ -2,6 +2,8 @@
 
 Puzzle 3D en réalité virtuelle et réalité mixte (WebXR), conçu pour Meta Quest 3S.
 
+![Accueil de CUBE](apercu.png)
+
 ## Jouer
 
 Ouvre cette adresse dans le navigateur du casque :
