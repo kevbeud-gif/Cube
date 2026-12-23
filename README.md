@@ -8,7 +8,7 @@ Ouvre cette adresse dans le navigateur du casque :
 
 **https://kevbeud-gif.github.io/Cube/**
 
-Puis touche **CUBE** ou **VR** à l'écran pour entrer dans le jeu.
+Puis touche **VR** (réalité virtuelle) ou **MR** (réalité mixte) à l'écran.
 
 - `index.html` : version actuelle (menu VR physique, éditeur dans le casque, trophées, XP, titres).
 - `CUBE_v1.html` : version précédente.

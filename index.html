@@ -98,7 +98,7 @@ select option{background:#111}
 </style></head><body>
 
 <!-- accueil -->
-<div id="home"><div id="hint">Touche <b>CUBE</b> ou <b>VR</b> pour entrer dans le jeu</div><button id="svBtn" title="Sauvegarde">💾</button></div>
+<div id="home"><div id="hint">Touche <b>VR</b> pour la réalité virtuelle · <b>MR</b> pour la réalité mixte</div><button id="svBtn" title="Sauvegarde">💾</button></div>
 
 <!-- tuto -->
 <div class="modal hide" id="mTuto"><div class="mbox"><button class="x" data-close>✕</button><h2>🎓 Comment jouer</h2>
@@ -661,7 +661,7 @@ async function go(mr){try{if(!navigator.xr)throw new Error('WebXR absent');ac=ac
  R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);
  XBASE=R.xr.getReferenceSpace();XOFF=null;LYING=false;needAlign=true;if(XBASE&&XBASE.addEventListener)XBASE.addEventListener('reset',()=>{needAlign=true})}catch(e){$('hint').innerHTML=navigator.xr?'La VR n\'a pas pu démarrer : '+e.message:'Ouvre ce site dans le <b>navigateur du Meta Quest</b> pour jouer en VR'}}
 $('home').addEventListener('pointermove',e=>{titleHov=titlePick(e)});
-$('home').addEventListener('click',e=>{if(e.target.id=='svBtn')return;beep(660);go(false)});
+$('home').addEventListener('click',e=>{if(e.target.id=='svBtn')return;const w=titlePick(e);beep(660);go(!!w&&w.userData.name=='MR')});
 $('svBtn').onclick=e=>{e.stopPropagation();openStats()};
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 
@@ -1058,11 +1058,11 @@ function drawEditBoard(B){const x=B.x;bgBoard(x,1024,768);kicker(x,'ÉDITEUR DE 
 
 /* ===================== ÉCRAN D'ACCUEIL 3D : « CUBE » et « VR » écrits avec des pièces ===================== */
 const FONT={C:['.###','#...','#...','#...','.###'],U:['#..#','#..#','#..#','#..#','.##.'],B:['###.','#..#','###.','#..#','###.'],E:['####','#...','###.','#...','####'],
- V:['#...#','#...#','.#.#.','.#.#.','..#..'],R:['###.','#..#','###.','#.#.','#..#']};
+ V:['#...#','#...#','.#.#.','.#.#.','..#..'],M:['#...#','##.##','#.#.#','#...#','#...#'],R:['###.','#..#','###.','#.#.','#..#']};
 const TITLE=new THREE.Group;scene.add(TITLE);const TS_=.1;let titleOn=false,titleT=0,titleHov=null;const titleWords=[];
 (function(){const geo=new THREE.BoxGeometry(TS_*.97,TS_*.97,TS_*.97),eg=new THREE.EdgesGeometry(geo),em=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.55});
  const r=rng(20261223);let ci=0;
- [['CUBE',0],['VR',-1]].forEach(([w,row])=>{const word=new THREE.Group;word.userData.parts=[];TITLE.add(word);titleWords.push(word);
+ [['CUBE',0,0],['VR',-1,-.62],['MR',-1,.62]].forEach(([w,row,wx])=>{const word=new THREE.Group;word.userData.parts=[];word.userData.name=w;TITLE.add(word);titleWords.push(word);
   const widths=[...w].map(ch=>FONT[ch][0].length),total=widths.reduce((a,b)=>a+b,0)+(w.length-1);let x0=-total/2;
   [...w].forEach((ch,li)=>{const cells=[];FONT[ch].forEach((line,y)=>[...line].forEach((v,x)=>{if(v=='#')cells.push([x,4-y,0])}));
    // chaque lettre est découpée en pièces de 2 à 4 cubes, comme dans le jeu
@@ -1072,13 +1072,13 @@ const TITLE=new THREE.Group;scene.add(TITLE);const TS_=.1;let titleOn=false,titl
     const home=new THREE.Vector3,from=new THREE.Vector3((r()-.5)*4,(r()-.2)*3,-1-r()*2),q0=new THREE.Quaternion().setFromEuler(new THREE.Euler(r()*6,r()*6,r()*6));
     g.userData={home,from,q0,d:.15+r()*.9,ph:r()*6,m};g.position.copy(from);word.add(g);word.userData.parts.push(g)});
    x0+=widths[li]+1});
-  word.position.y=row?-.68:0;word.userData.base=word.position.y});
+  word.position.set(wx,row?-.68:0,0);word.userData.base=word.position.y});
 })();
 function titleFit(){const ar=innerWidth/innerHeight,vf=cam.fov*Math.PI/180,hf=2*Math.atan(Math.tan(vf/2)*ar);
- const dw=(2.0/2)/Math.tan(hf/2)*1.18,dh=(1.25/2)/Math.tan(vf/2)*1.25;return Math.max(dw,dh,2.2)}
+ const dw=(2.3/2)/Math.tan(hf/2)*1.15,dh=(1.25/2)/Math.tan(vf/2)*1.25;return Math.max(dw,dh,2.2)}
 function showTitle(on){titleOn=on;TITLE.visible=on;floor.visible=!on;if(on){titleT=0;setGameVisible(false);TITLE.position.set(0,1.45,-3.2);titleWords.forEach(w=>w.userData.parts.forEach(g=>g.position.copy(g.userData.from)))}}
 const trc=new THREE.Raycaster,tpm=new THREE.Vector2;
-function titlePick(e){if(!titleOn)return null;tpm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);trc.setFromCamera(tpm,cam);const h=trc.intersectObjects(titleWords,true)[0];if(!h)return null;let o=h.object;while(o&&!titleWords.includes(o))o=o.parent;return o}
+function titlePick(e){if(!titleOn)return null;tpm.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);trc.setFromCamera(tpm,cam);const h=trc.intersectObjects(titleWords,true).find(h=>h.object.isMesh);if(!h)return null;let o=h.object;while(o&&!titleWords.includes(o))o=o.parent;return o}
 function titleTick(dt){if(!titleOn)return;titleT+=dt;
  const d=titleFit();cam.position.set(Math.sin(titleT*.25)*.12,1.2+Math.sin(titleT*.33)*.05,-3.2+d);cam.lookAt(0,1.2,-3.2);
  titleWords.forEach(w=>{const hv=w===titleHov,s=w.scale.x+((hv?1.08:1)-w.scale.x)*Math.min(1,dt*10);w.scale.setScalar(s);w.position.y=w.userData.base+(hv?.04:0)+Math.sin(titleT*1.2+(w.userData.base?1:0))*.02;
