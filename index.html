@@ -15,7 +15,7 @@ button:hover{background:rgba(55,75,120,.8);border-color:rgba(140,190,255,.5)}
 button:active{transform:scale(.97)}
 .hide{display:none!important}
 /* ---------- accueil ---------- */
-#home{position:fixed;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent;user-select:none}#home.hot{cursor:pointer}#hint{position:absolute;left:0;right:0;bottom:7vh;text-align:center;color:#a9bde0;font:600 clamp(14px,2.2vw,20px) system-ui,sans-serif;letter-spacing:.04em;animation:pulse 2.4s ease-in-out infinite;pointer-events:none}#hint b{color:#fff}@keyframes pulse{50%{opacity:.45}}#svBtn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);font-size:18px;opacity:.55;cursor:pointer}#svBtn:hover{opacity:1}
+#home{position:fixed;inset:0;cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}#home.hot{cursor:pointer}#hint{position:absolute;left:0;right:0;bottom:7vh;text-align:center;color:#a9bde0;font:600 clamp(14px,2.2vw,20px) system-ui,sans-serif;letter-spacing:.04em;animation:pulse 2.4s ease-in-out infinite;pointer-events:none}#hint b{color:#fff}@keyframes pulse{50%{opacity:.45}}#svBtn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);font-size:18px;opacity:.55;cursor:pointer}#svBtn:hover{opacity:1}
 #card{width:min(560px,100%);background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:34px 30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center;max-height:100%;overflow:auto}
 #logo{font-size:64px;font-weight:900;letter-spacing:.32em;margin:0 0 0 .32em;background:linear-gradient(120deg,#7ee8ff,#a78bfa 55%,#ff8fd1);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(120,160,255,.35))}
 #tag{opacity:.7;margin:4px 0 6px;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
@@ -660,8 +660,8 @@ async function go(mr){try{if(!navigator.xr)throw new Error('WebXR absent');ac=ac
  s.addEventListener('end',()=>{XBASE=XOFF=null;LYING=false;music(false);scene.background=bgc;scene.fog=fog0;floor.visible=true;toggleMenu(false);stopCredits(true);TP.m.visible=false;showHome(true)});
  R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);
  XBASE=R.xr.getReferenceSpace();XOFF=null;LYING=false;needAlign=true;if(XBASE&&XBASE.addEventListener)XBASE.addEventListener('reset',()=>{needAlign=true})}catch(e){$('hint').innerHTML=navigator.xr?'La VR n\'a pas pu démarrer : '+e.message:'Ouvre ce site dans le <b>navigateur du Meta Quest</b> pour jouer en VR'}}
-$('home').addEventListener('pointermove',e=>{titleHov=titlePick(e)});
-$('home').addEventListener('click',e=>{if(e.target.id=='svBtn')return;const w=titlePick(e);beep(660);go(!!w&&w.userData.name=='MR')});
+$('home').addEventListener('pointermove',e=>{const w=titlePick(e);titleHov=w&&w.userData.name!='CUBE'?w:null;$('home').style.cursor=titleHov?'pointer':'default'});
+$('home').addEventListener('click',e=>{if(e.target.id=='svBtn')return;const w=titlePick(e);if(!w||w.userData.name=='CUBE')return;beep(660);go(w.userData.name=='MR')});
 $('svBtn').onclick=e=>{e.stopPropagation();openStats()};
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 
