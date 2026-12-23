@@ -445,7 +445,7 @@ function load(n){
  const RX=-FZ,RZ=FX; // vecteur « droite » vu depuis le joueur
  L.pieces.forEach((cs,i)=>{
   const ctr=cs.reduce((a,c)=>a.add(new THREE.Vector3(...c)),new THREE.Vector3).multiplyScalar(1/cs.length);
-  const mat=new THREE.MeshStandardMaterial({color:pcol(i).convertSRGBToLinear(),roughness:.38,metalness:0,envMapIntensity:.8});
+  const ci=L.cols&&L.cols[i],mat=new THREE.MeshStandardMaterial({color:(Number.isInteger(ci)&&ci>=0&&ci<PAL.length?new THREE.Color(PAL[ci]):pcol(i)).convertSRGBToLinear(),roughness:.38,metalness:0,envMapIntensity:.8});
   const g=new THREE.Group(),b=new CANNON.Body({mass:.12*cs.length,material:pm,allowSleep:true});b.linearDamping=.5;b.angularDamping=.6;b.sleepSpeedLimit=.05;b.sleepTimeLimit=.6;
   const offs=cs.map(c=>new THREE.Vector3(...c).sub(ctr).multiplyScalar(S));
   offs.forEach(o=>{const m=new THREE.Mesh(gcube,mat);m.position.copy(o);m.castShadow=m.receiveShadow=true;g.add(m);b.addShape(new CANNON.Box(new CANNON.Vec3(S/2,S/2,S/2)),new CANNON.Vec3(o.x,o.y,o.z))});
@@ -638,6 +638,7 @@ function pad(){const ss=R.xr.getSession();if(!ss)return;
    else if(i==4)load();else nextP()}prev[k]=d});
   const a=s.gamepad.axes,k2=s.handedness+'s',d2=Math.abs(a[2]||0)>.7;
   if(d2&&!prev[k2]&&inCredits)setCredTrack(credIdx+(a[2]>0?1:-1));
+  else if(d2&&!prev[k2]&&menuOpen&&hubView=='edit'){eColor(a[2]>0?1:-1);goView('edit')}
   else if(d2&&!prev[k2]&&menuOpen&&hubView=='lv'){hubPage=Math.max(0,Math.min(TOT/20-1,hubPage+(a[2]>0?1:-1)));goView('lv')}
   else if(d2&&!prev[k2]&&!menuOpen){if(Lf)a[2]>0?nextP():prevP();else turnBoard(a[2]>0?1:-1)}prev[k2]=d2})}
 async function go(mr){try{if(!navigator.xr)throw new Error('WebXR absent');ac=ac||new AudioContext;ac.resume();const s=await navigator.xr.requestSession(mr?'immersive-ar':'immersive-vr',{optionalFeatures:['local-floor']});
@@ -789,7 +790,9 @@ function viewItems(){const it=[],inGame=hubFromGame&&!won&&started&&mode!='tuto'
  else if(hubView=='chal'){const fin=SV.ch.i>=TOT;
   side([{id:'chgo',t:fin?'REJOUER':SV.ch.i?'CONTINUER':'COMMENCER',s:fin?'nouveau run':'niveau '+(SV.ch.i+1),sh:'L',c:COL.ok},{id:'chrst',t:'RECOMMENCER',s:'depuis le niveau 1',sh:'S',c:COL.warn}],.47,.05);
   it.push({id:'back',t:'RETOUR',s:'menu principal',sh:'D',c:COL.back,phi:0,R:.14,y:.0})}
- else if(hubView=='edit'){[{id:'ecut',t:'DÉCOUPER',s:'en pièces + vérif.',sh:'S',c:'#ffb000'},{id:'esave',t:'ENREGISTRER',s:'dans PERSO',sh:'O',c:COL.ok},{id:'esz',t:'TAILLE',s:EDV.W+' × '+EDV.W+' × '+EDV.W,sh:'L',c:'#1e90ff'},{id:'ernd',t:'ALÉATOIRE',s:'forme surprise',sh:'T',c:COL.rnd},{id:'eclr',t:'EFFACER',s:'vider la grille',sh:'V',c:COL.warn}].forEach((o,k)=>{o.phi=-(30+k*17);o.R=.44;o.y=.05;it.push(o)});
+ else if(hubView=='edit'){const pcN=EDV.cur+1,pcC=PAL[(EDV.pc[EDV.cur]!=null?EDV.pc[EDV.cur]:eNextCol())%PAL.length];
+  [{id:'epiece',t:'VALIDER PIÈCE',s:'pièce '+pcN+' · '+eCurSize()+' cube(s)',sh:'L',c:pcC},{id:'ecol',t:'COULEUR',s:'de la pièce '+pcN,sh:'O',c:pcC},{id:'eundo',t:'DÉFAIRE',s:'reprendre une pièce',sh:'V',c:'#ff7a1a'},{id:'esave',t:'ENREGISTRER',s:'vérifier + PERSO',sh:'S',c:COL.ok}].forEach((o,k)=>{o.phi=-(28+k*19);o.R=.37;o.y=.02;it.push(o)});
+  [{id:'ecut',t:'DÉCOUPE AUTO',s:'le jeu coupe pour toi',sh:'T',c:'#ffb000'},{id:'esz',t:'TAILLE',s:EDV.W+' × '+EDV.W+' × '+EDV.W,sh:'D',c:'#1e90ff'},{id:'ernd',t:'ALÉATOIRE',s:'forme surprise',sh:'Y',c:COL.rnd},{id:'eclr',t:'EFFACER',s:'tout vider',sh:'I',c:COL.warn}].forEach((o,k)=>{o.phi=-(36+k*18);o.R=.53;o.y=.15;o.small=0;it.push(o)});
   it.push({id:'back',t:'RETOUR',s:'menu principal',sh:'D',c:COL.back,phi:0,R:.2,y:.0})}
  else if(hubView=='cus'){side([{id:'make',t:'CRÉER',s:'nouveau puzzle',sh:'L',c:'#00e5a0'}].concat(SV.custom.slice(-9).map((c,j)=>{const i=SV.custom.length-Math.min(9,SV.custom.length)+j;return [c,i]}).map(([c,i])=>{const e=validate(c,1);return{id:'C'+i,t:(c.name||'Puzzle '+(i+1)).slice(0,14).toUpperCase(),s:e.length?'⛔ refusé':c.pieces.length+' pièces · ✔',sh:['T','S','O','Y','Z','P','V','I','D'][i%9],c:e.length?'#5a2a32':PAL[(i+6)%PAL.length],lock:e.length>0,why:e[0]}})),.47,.05);
   it.push({id:'back',t:'RETOUR',s:'menu principal',sh:'D',c:COL.back,phi:0,R:.14,y:.0})}
@@ -919,10 +922,13 @@ function hubAct(id){
  if(id=='cus')return goView('cus');
  if(id=='make'){if(!EDV.cells.size)eMsg('Gâchette dans la grille : ajoute ou retire des cubes.',null);return goView('edit')}
  if(id=='ecut'){eCut();return goView('edit')}
+ if(id=='epiece'){eValidPiece();return goView('edit')}
+ if(id=='ecol'){eColor(1);return goView('edit')}
+ if(id=='eundo'){eUndo();return goView('edit')}
  if(id=='esave'){eSave();return goView('edit')}
- if(id=='esz'){EDV.W=EDV.W>=5?3:EDV.W+1;[...EDV.cells].forEach(k=>{if(k.split(',').some(v=>+v>=EDV.W))EDV.cells.delete(k)});EDV.own.clear();eMsg('Grille '+EDV.W+' × '+EDV.W+' × '+EDV.W+'.',null);return goView('edit')}
+ if(id=='esz'){EDV.W=EDV.W>=5?3:EDV.W+1;[...EDV.cells].forEach(k=>{if(k.split(',').some(v=>+v>=EDV.W)){EDV.cells.delete(k);EDV.own.delete(k)}});eMsg('Grille '+EDV.W+' × '+EDV.W+' × '+EDV.W+'.',null);return goView('edit')}
  if(id=='ernd'){eRandom();return goView('edit')}
- if(id=='eclr'){EDV.cells.clear();EDV.own.clear();eMsg('Grille vidée.',null);return goView('edit')}
+ if(id=='eclr'){eReset();eMsg('Grille vidée. Construis ta pièce 1.',null);return goView('edit')}
  if(id=='opt')return goView('opt');
  if(id=='back')return goView('main');
  if(id=='prev'){hubPage=Math.max(0,hubPage-1);return goView('lv')}
@@ -968,12 +974,15 @@ function hubTick(dt){if(!menuOpen)return;hubT+=dt;editTick();if(hubDirty)drawBoa
 /* ===================== ÉDITEUR DE PUZZLE DANS LE CASQUE =====================
    La grille est au centre du menu. Gâchette dans la grille : ajouter / retirer un cube (maintenir pour peindre).
    Les actions sont des pièces à déposer dans le carré, déplacé à droite. */
-const EDV={W:4,cells:new Set,own:new Map,msg:'Gâchette dans la grille : ajoute ou retire des cubes.',ok:null,n:0};
+const EDV={W:4,cells:new Set,own:new Map,cur:0,pc:[0],msg:'Gâchette dans la grille : construis ta pièce 1.',ok:null,n:0};
+function eNextCol(){const used=new Set(EDV.pc.slice(0,EDV.cur));let c=EDV.pc[EDV.cur]!=null?EDV.pc[EDV.cur]:0;for(let k=0;k<PAL.length&&used.has(c);k++)c=(c+1)%PAL.length;return c}
+function eReset(){EDV.cells.clear();EDV.own.clear();EDV.cur=0;EDV.pc=[0]}
 const EGR=new THREE.Group;EGR.visible=false;HUB.add(EGR);
 const eCubeGeo=new THREE.BoxGeometry(1,1,1),eEdge=new THREE.EdgesGeometry(eCubeGeo),eEdgeMat=new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.6});
 const eNeutral=new THREE.MeshStandardMaterial({color:new THREE.Color('#dfe6f3').convertSRGBToLinear(),roughness:.4});
 const ePieceMat=PAL.map(c=>new THREE.MeshStandardMaterial({color:new THREE.Color(c).convertSRGBToLinear(),roughness:.35}));
 const eGhostAdd=new THREE.MeshBasicMaterial({color:0x6ff0a8,transparent:true,opacity:.55,depthWrite:false,toneMapped:false}),eGhostDel=new THREE.MeshBasicMaterial({color:0xff4060,transparent:true,opacity:.45,depthWrite:false,toneMapped:false});
+const eCurEdge=new THREE.LineBasicMaterial({color:0xffffff,toneMapped:false});
 const eGhost=new THREE.Mesh(eCubeGeo,eGhostAdd);eGhost.visible=false;EGR.add(eGhost);const eGhostE=new THREE.LineSegments(eEdge,new THREE.LineBasicMaterial({color:0xffffff,toneMapped:false}));eGhost.add(eGhostE);
 let eBase=null,eFrame=null;const eMeshes=new Map;
 const ES=()=>EDV.W<=3?.06:EDV.W==4?.05:.042;
@@ -985,12 +994,23 @@ function eRebuild(){const s=ES(),W=EDV.W;if(eBase){EGR.remove(eBase);EGR.remove(
  eFrame=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(W*s,W*s,W*s)),new THREE.LineBasicMaterial({color:0x4fd1ff,transparent:true,opacity:.25,toneMapped:false}));eFrame.position.y=W*s/2;EGR.add(eFrame);
  eGhost.scale.setScalar(s*1.02);eDraw()}
 function eDraw(){const s=ES(),W=EDV.W;eMeshes.forEach(m=>EGR.remove(m));eMeshes.clear();
- EDV.cells.forEach(k=>{const c=k.split(',').map(Number),o=EDV.own.get(k),m=new THREE.Mesh(eCubeGeo,o==null?eNeutral:ePieceMat[o%PAL.length]);m.scale.setScalar(s*.96);
-  m.position.set((c[0]+.5-W/2)*s,(c[1]+.5)*s,(c[2]+.5-W/2)*s);const e=new THREE.LineSegments(eEdge,eEdgeMat);m.add(e);EGR.add(m);eMeshes.set(k,m)});hubDirty=true}
+ EDV.cells.forEach(k=>{const c=k.split(',').map(Number),o=EDV.own.get(k),cur=o===EDV.cur,m=new THREE.Mesh(eCubeGeo,o==null?eNeutral:ePieceMat[(EDV.pc[o]!=null?EDV.pc[o]:o)%PAL.length]);m.scale.setScalar(s*(cur?.9:.96));m.userData.cur=cur;
+  m.position.set((c[0]+.5-W/2)*s,(c[1]+.5)*s,(c[2]+.5-W/2)*s);const e=new THREE.LineSegments(eEdge,cur?eCurEdge:eEdgeMat);m.add(e);EGR.add(m);eMeshes.set(k,m)});hubDirty=true}
 function eCellAt(wp){const p=EGR.worldToLocal(wp.clone()),s=ES(),W=EDV.W,c=[Math.floor(p.x/s+W/2),Math.floor(p.y/s),Math.floor(p.z/s+W/2)];return c.every(v=>v>=0&&v<W)?c:null}
 function eMsg(m,ok){EDV.msg=m;EDV.ok=ok;hubDirty=true}
-function eApply(c,op){const k=eKey(c),has=EDV.cells.has(k);if(op=='add'&&!has){EDV.cells.add(k);tick(.04,700+c[1]*80)}else if(op=='del'&&has){EDV.cells.delete(k);tick(.04,380)}else return;
- EDV.own.clear();eMsg(EDV.cells.size+' cube(s). Dépose DÉCOUPER dans le carré quand la forme est prête.',null);eDraw()}
+function eCurSize(){let n=0;EDV.own.forEach(o=>{if(o===EDV.cur)n++});return n}
+function eApply(c,op){const k=eKey(c),has=EDV.cells.has(k);
+ if(op=='add'&&!has){EDV.cells.add(k);EDV.own.set(k,EDV.cur);if(EDV.pc[EDV.cur]==null)EDV.pc[EDV.cur]=eNextCol();tick(.04,700+c[1]*80)}
+ else if(op=='del'&&has){if(EDV.own.get(k)!==EDV.cur){eMsg('Ce cube fait partie d\'une pièce déjà validée. Dépose DÉFAIRE pour la reprendre.',false);return}EDV.cells.delete(k);EDV.own.delete(k);tick(.04,380)}else return;
+ eMsg('Pièce '+(EDV.cur+1)+' : '+eCurSize()+' cube(s). Dépose COULEUR pour la colorer, puis VALIDER PIÈCE.',null);eDraw()}
+function eConnected(cs){if(!cs.length)return false;const set=new Set(cs.map(eKey)),seen=new Set([eKey(cs[0])]),st=[cs[0]];while(st.length){const c=st.pop();nb(c).forEach(q=>{const k=eKey(q);if(set.has(k)&&!seen.has(k)){seen.add(k);st.push(q)}})}return seen.size==set.size}
+function eCurCells(){const out=[];EDV.own.forEach((o,k)=>{if(o===EDV.cur)out.push(k.split(',').map(Number))});return out}
+function eValidPiece(){const cs=eCurCells();if(!cs.length){eMsg('La pièce '+(EDV.cur+1)+' est vide : pose des cubes dans la grille.',false);beep(200);return false}
+ if(!eConnected(cs)){eMsg('✖ La pièce '+(EDV.cur+1)+' est en plusieurs morceaux : ses cubes doivent se toucher par une face.',false);beep(200);return false}
+ EDV.cur++;EDV.pc[EDV.cur]=eNextCol();[660,880].forEach((f,i)=>setTimeout(()=>beep(f),i*90));eMsg('✔ Pièce '+EDV.cur+' validée ('+cs.length+' cubes). Construis la pièce '+(EDV.cur+1)+', ou ENREGISTRER si le puzzle est fini.',true);eDraw();return true}
+function eColor(d){EDV.pc[EDV.cur]=((EDV.pc[EDV.cur]||0)+(d||1)+PAL.length)%PAL.length;eDraw();tick(.05,900);eMsg('Couleur de la pièce '+(EDV.cur+1)+' changée. Stick gauche/droite : couleur suivante.',null)}
+function eUndo(){const cs=eCurCells();if(cs.length){cs.forEach(c=>{EDV.cells.delete(eKey(c));EDV.own.delete(eKey(c))});eMsg('Pièce '+(EDV.cur+1)+' effacée.',null)}
+ else if(EDV.cur>0){EDV.cur--;eMsg('Pièce '+(EDV.cur+1)+' reprise : tu peux la modifier, puis la revalider.',null)}else{eMsg('Rien à défaire.',null)}eDraw()}
 function editTrigger(c){if(hubView!='edit')return false;c.updateMatrixWorld(true);const cell=eCellAt(tipOf(c));if(!cell)return false;
  const op=EDV.cells.has(eKey(cell))?'del':'add';c.userData.paint={op,last:eKey(cell)};eApply(cell,op);buzz(c,.4);return true}
 function editTick(){if(hubView!='edit'||!menuOpen){eGhost.visible=false;return}let shown=false;
@@ -998,23 +1018,23 @@ function editTick(){if(hubView!='edit'||!menuOpen){eGhost.visible=false;return}l
   if(u.paint&&cell&&eKey(cell)!=u.paint.last){u.paint.last=eKey(cell);eApply(cell,u.paint.op);buzz(c,.2)}
   if(cell&&!u.hp&&!shown){const s=ES(),W=EDV.W;shown=true;eGhost.visible=true;eGhost.position.set((cell[0]+.5-W/2)*s,(cell[1]+.5)*s,(cell[2]+.5-W/2)*s);eGhost.material=EDV.cells.has(eKey(cell))?eGhostDel:eGhostAdd}});
  if(!shown)eGhost.visible=false}
-function eDef(){const cells=[...EDV.cells].map(k=>k.split(',').map(Number)),g={};cells.forEach(c=>{const o=EDV.own.get(eKey(c));if(o!=null)(g[o]=g[o]||[]).push(c)});return{W:EDV.W,cells,pieces:Object.values(g)}}
+function eDef(){const cells=[...EDV.cells].map(k=>k.split(',').map(Number)),g={};cells.forEach(c=>{const o=EDV.own.get(eKey(c));if(o!=null)(g[o]=g[o]||[]).push(c)});const ids=Object.keys(g).map(Number).sort((a,b)=>a-b);return{W:EDV.W,cells,pieces:ids.map(i=>g[i]),cols:ids.map(i=>EDV.pc[i]!=null?EDV.pc[i]:i%PAL.length)}}
 function eCut(){const cells=[...EDV.cells].map(k=>k.split(',').map(Number));if(cells.length<3)return eMsg('Ajoute au moins 3 cubes.',false);
  for(let a=0;a<200;a++){const r=rng(Math.random()*1e9|0),ps=split(cells,r,3,5),L={W:EDV.W,cells,pieces:ps};
-  if(!validate(L,2).length&&(ps.length>1||cells.length<6)){EDV.own.clear();ps.forEach((p,i)=>p.forEach(c=>EDV.own.set(eKey(c),i)));eDraw();beep(660);return eMsg('✔ Découpé en '+ps.length+' pièces. Puzzle résoluble ! Dépose ENREGISTRER.',true)}}
+  if(!validate(L,2).length&&(ps.length>1||cells.length<6)){EDV.own.clear();ps.forEach((p,i)=>p.forEach(c=>EDV.own.set(eKey(c),i)));EDV.cur=ps.length;EDV.pc=ps.map((p,i)=>i%PAL.length);EDV.pc.push(eNextCol());eDraw();beep(660);return eMsg('✔ Découpé en '+ps.length+' pièces. Puzzle résoluble ! Dépose ENREGISTRER.',true)}}
  const e=validate({W:EDV.W,cells,pieces:[cells]},1);eMsg(e.length?'✖ '+e[0]:'✖ Aucune découpe résoluble trouvée. Modifie la forme.',false);beep(200)}
-function eSave(){const L=eDef();if(!L.cells.length)return eMsg('La grille est vide.',false);if(!L.pieces.length||EDV.own.size!=EDV.cells.size)return eMsg('Découpe d\'abord la forme en pièces (DÉCOUPER).',false);
+function eSave(){if(eCurCells().length&&!eValidPiece())return;const L=eDef();if(!L.cells.length)return eMsg('La grille est vide.',false);if(L.pieces.length<2)return eMsg('Il faut au moins 2 pièces : valide ta pièce puis construis-en une autre (ou DÉCOUPE AUTO).',false);
  const e=validate(L,1);if(e.length)return eMsg('⛔ Refusé : '+e[0],false);
  let n=SV.custom.length+1;while(SV.custom.some(c=>c.name=='Création '+n))n++;L.name='Création '+n;SV.custom.push(L);SV.st.created=(SV.st.created||0)+1;save();checkTrophies();
  [523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f),i*90));toast('💾 « '+L.name+' » enregistré · onglet PERSO');eMsg('✔ « '+L.name+' » enregistré ! Joue-le depuis PERSO.',true)}
-function eRandom(){const W=EDV.W;for(let a=0;a<30;a++){const r=rng(Math.random()*1e9|0),cells=genShape(r,Math.round(W*W*W*.4),W,W);if(cells&&cells.length>=4){EDV.cells=new Set(cells.map(eKey));EDV.own.clear();eDraw();return eCut()}}eMsg('Réessaie.',false)}
+function eRandom(){const W=EDV.W;for(let a=0;a<30;a++){const r=rng(Math.random()*1e9|0),cells=genShape(r,Math.round(W*W*W*.4),W,W);if(cells&&cells.length>=4){eReset();EDV.cells=new Set(cells.map(eKey));eDraw();return eCut()}}eMsg('Réessaie.',false)}
 function drawEditBoard(B){const x=B.x;bgBoard(x,1024,768);kicker(x,'ÉDITEUR DE PUZZLE',56,62);x.font='italic 900 64px sans-serif';x.fillStyle=gradTxt(x,56,700);x.textAlign='left';x.fillText('CRÉE TON PUZZLE',56,138);
- const L=eDef(),np=new Set(EDV.own.values()).size;
- [['Grille',EDV.W+' × '+EDV.W+' × '+EDV.W],['Cubes',EDV.cells.size],['Pièces',np||'—']].forEach((a,i)=>{const X=56+i*308;rr(x,X,170,292,100,18);x.fillStyle='rgba(255,255,255,.05)';x.fill();x.fillStyle='#8fa6cc';x.font='22px sans-serif';x.fillText(a[0],X+20,204);x.fillStyle='#fff';x.font='bold 36px sans-serif';x.fillText(a[1],X+20,248)});
+ const np=EDV.cur;
+ [['Grille',EDV.W+' × '+EDV.W+' × '+EDV.W],['Cubes',EDV.cells.size],['Pièces validées',np||'—']].forEach((a,i)=>{const X=56+i*308;rr(x,X,170,292,100,18);x.fillStyle='rgba(255,255,255,.05)';x.fill();x.fillStyle='#8fa6cc';x.font='22px sans-serif';x.fillText(a[0],X+20,204);x.fillStyle='#fff';x.font='bold 36px sans-serif';x.fillText(a[1],X+20,248)});
  rr(x,56,296,912,110,18);x.fillStyle=EDV.ok===true?'rgba(46,204,64,.18)':EDV.ok===false?'rgba(255,64,96,.18)':'rgba(126,232,255,.08)';x.fill();x.fillStyle='#fff';x.font='bold 27px sans-serif';
  const words=EDV.msg.split(' ');let line='',y=340;words.forEach(w=>{if(x.measureText(line+w).width>870){x.fillText(line,76,y);line='';y+=36}line+=w+' '});x.fillText(line,76,y);
  kicker(x,'COMMENT FAIRE',56,450);
- ['1. Gâchette dans la grille : ajoute un cube (vert) ou retire-le (rouge).','   Maintiens la gâchette et bouge la main pour peindre.','2. Dépose DÉCOUPER dans le carré : le jeu coupe la forme en pièces','   et vérifie qu\'elle a une solution.','3. Dépose ENREGISTRER : ton puzzle apparaît dans PERSO.','TAILLE change la grille (3, 4 ou 5) · ALÉATOIRE propose une forme.'].forEach((t,i)=>{x.fillStyle=i%2&&i<4?'#8fa6cc':'#cfe0ff';x.font=(i%2&&i<4?'22px':'25px')+' sans-serif';x.fillText(t,56,494+i*42,912)});
+ ['1. Gâchette dans la grille : pose les cubes de ta pièce (bord blanc).','   Maintiens la gâchette et bouge la main pour peindre.','2. COULEUR (ou stick gauche/droite) : choisis sa couleur.','3. VALIDER PIÈCE : elle est verrouillée, la suivante commence.','4. ENREGISTRER : le jeu vérifie que le puzzle a une solution.','DÉFAIRE reprend une pièce · DÉCOUPE AUTO coupe la forme pour toi.'].forEach((t,i)=>{x.fillStyle=i%2&&i<4?'#8fa6cc':'#cfe0ff';x.font=(i%2&&i<4?'22px':'25px')+' sans-serif';x.fillText(t,56,494+i*42,912)});
  B.t.needsUpdate=true}
 
 /* ===================== ÉCRAN D'ACCUEIL 3D : « CUBE » et « VR » écrits avec des pièces ===================== */

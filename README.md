@@ -22,7 +22,7 @@ Aucun réglage à faire : allonge-toi, regarde devant toi et fais un **appui lon
 ## Contenu
 
 - 100 niveaux de campagne et un mode Challenge de 100 niveaux, tous vérifiés comme solubles.
-- Éditeur de puzzles dans le casque : pièce **CRÉER** du menu, puis gâchette dans la grille pour ajouter des cubes, **DÉCOUPER**, **ENREGISTRER**. Les créations se jouent dans **PERSO**.
+- Éditeur de puzzles dans le casque (pièce **CRÉER** du menu) : construis chaque pièce cube par cube, choisis sa **COULEUR**, **VALIDER PIÈCE**, puis la suivante ; **ENREGISTRER** vérifie que le puzzle a une solution. **DÉCOUPE AUTO** peut aussi couper la forme pour toi. Les créations se jouent dans **PERSO**.
 - Trophées (Bronze, Argent, Or, Uniques), niveau joueur et titres.
 
 ## Crédits
