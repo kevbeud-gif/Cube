@@ -15,24 +15,7 @@ button:hover{background:rgba(55,75,120,.8);border-color:rgba(140,190,255,.5)}
 button:active{transform:scale(.97)}
 .hide{display:none!important}
 /* ---------- accueil ---------- */
-#home{position:fixed;inset:0;pointer-events:none}
-#panel{pointer-events:auto;position:absolute;left:18px;top:18px;max-height:calc(100vh - 36px);width:600px;max-width:calc(100vw - 36px);overflow:auto;padding:18px 26px;box-sizing:border-box;background:linear-gradient(180deg,rgba(18,22,38,.93),rgba(8,10,18,.93));border:1px solid rgba(126,160,255,.25);border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);color:#dfe6f6;font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-#badge{display:block;width:165px;height:165px;margin:0 auto 2px}
-#panel .desc{margin:6px 0 12px;font-size:15.5px;color:#e8eefc}
-#panel .modes{display:flex;flex-wrap:wrap;gap:10px}
-#panel .modes button{flex:1 1 150px;font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.08em;text-transform:uppercase;padding:13px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.04);color:#fff;cursor:pointer}
-#panel .modes button.prim{background:linear-gradient(135deg,#2563eb,#7c3aed);border-color:transparent;box-shadow:0 8px 24px rgba(90,80,240,.35)}
-#panel .modes button:hover{filter:brightness(1.15);transform:translateY(-1px)}
-#bMR{background:linear-gradient(135deg,rgba(8,145,178,.35),rgba(5,150,105,.35))!important}
-#hint{min-height:0;margin:8px 0 0;color:#ffcf6b;font-size:13.5px}#hint:empty{display:none}
-#panel .facts{list-style:none;margin:12px 0 10px;padding:0;display:grid;gap:5px}
-#panel .facts li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#c9d4ec}#panel .facts i{font-style:normal;width:22px;text-align:center}#panel .facts b{color:#fff}
-#prof{margin:4px 0 10px;padding:10px 12px;border-radius:8px;background:rgba(126,232,255,.07);border:1px solid rgba(126,232,255,.18);font-size:13.5px;color:#cfe0ff}#prof:empty{display:none}
-#panel .qrrow{display:flex;gap:14px;align-items:center;padding:12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:13px;color:#aab8d6}
-#qr{width:96px;height:96px;border-radius:6px;background:#fff;image-rendering:pixelated;flex:none}#panel .qrrow b{color:#fff;font-size:14.5px}#panel .url{color:#7ee8ff;word-break:break-all}
-#panel .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:11px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:#6f7d9c}
-#svBtn{font:inherit;padding:6px 10px;border-radius:6px;background:transparent;border:1px solid rgba(255,255,255,.15);color:#aab8d6;cursor:pointer}
-@media (max-width:760px){#panel{left:10px;right:10px;width:auto;top:auto;bottom:10px;max-height:72vh}#badge{width:150px;height:150px}}
+#home{position:fixed;inset:0;cursor:default;-webkit-tap-highlight-color:transparent;user-select:none}#home.hot{cursor:pointer}#hint{position:absolute;left:0;right:0;bottom:7vh;text-align:center;color:#a9bde0;font:600 clamp(14px,2.2vw,20px) system-ui,sans-serif;letter-spacing:.04em;animation:pulse 2.4s ease-in-out infinite;pointer-events:none}#hint b{color:#fff}@keyframes pulse{50%{opacity:.45}}#svBtn{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.06);font-size:18px;opacity:.55;cursor:pointer}#svBtn:hover{opacity:1}
 #card{width:min(560px,100%);background:var(--card);border:1px solid var(--bd);border-radius:28px;padding:34px 30px 24px;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);text-align:center;max-height:100%;overflow:auto}
 #logo{font-size:64px;font-weight:900;letter-spacing:.32em;margin:0 0 0 .32em;background:linear-gradient(120deg,#7ee8ff,#a78bfa 55%,#ff8fd1);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px rgba(120,160,255,.35))}
 #tag{opacity:.7;margin:4px 0 6px;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
@@ -115,16 +98,7 @@ select option{background:#111}
 </style></head><body>
 
 <!-- accueil -->
-<div id="home"><div id="panel">
- <canvas id="badge" width="440" height="440" aria-label="CUBE"></canvas>
- <p class="desc">Reconstruis le patron avec les pièces colorées : attrape, tourne, emboîte. Un puzzle 3D à jouer avec tes mains, en réalité virtuelle ou mixte.</p>
- <div class="modes"><button id="bVR" class="prim">🥽 Entrer en VR</button><button id="bMR">🌍 Réalité mixte</button></div>
- <div id="hint"></div>
- <ul class="facts"><li><i>🧩</i><span><b>100 niveaux</b> progressifs, tous vérifiés comme solubles</span></li><li><i>🏆</i><span>Mode <b>Challenge</b>, 35 trophées et des titres à débloquer</span></li><li><i>✏️</i><span><b>Éditeur</b> : crée tes puzzles pièce par pièce dans le casque</span></li><li><i>🛏</i><span>Debout, assis ou <b>allongé</b> : la vue s'adapte toute seule</span></li></ul>
- <div id="prof"></div>
- <div class="qrrow"><img id="qr" alt="QR code du jeu" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQgAAAEIAQMAAACZOPi8AAAABlBMVEULECD///8PzFeiAAABD0lEQVR42u2ZsRLDMAxCuf7/P6vXRCA7HbLnxRkq+zxxgLCqult6b7Bv6FzHRtXlnH50t550QwbNWMyu4QLi8ftRU6UaIZ+C8bBqVN6j8TiKsoWQ8bCxnqX6w/pHF5cP21/Set1naztm91unliZOMfWSFhtPdZsh6iWhtM1kT7BQvQwYoYyYeLQ6OntUKMPtt6uROp6GIkS9XJ5yWhswMH90XLd3hB/MvB6CTLnyBPqes48kvdtWkH46gaw2mgicPxRANG7K1MsSwCwWrl620XKmY9x8uj/sHM8S0sjzsYpowhfy/HTJ6TYQ9jx5QsjEVvZ8XZK28SnZP+aR65c/er6+TYMCDTZ/vP/vvzf+1he9DC+9BUftzwAAAABJRU5ErkJggg=="><div><b>Scanne pour jouer</b><br>ou ouvre <span class="url">kevbeud-gif.github.io/Cube</span> dans le navigateur du Meta Quest</div></div>
- <div class="foot"><button id="svBtn">💾 Sauvegarde</button><span>© Beud Entertainment</span></div>
-</div></div>
+<div id="home"><div id="hint">Touche <b>VR</b> pour la réalité virtuelle · <b>MR</b> pour la réalité mixte</div><button id="svBtn" title="Sauvegarde">💾</button></div>
 
 <!-- tuto -->
 <div class="modal hide" id="mTuto"><div class="mbox"><button class="x" data-close>✕</button><h2>🎓 Comment jouer</h2>
@@ -627,7 +601,7 @@ function startTuto(){mode='tuto';load()}
 
 /* ---------- souris / tactile ---------- */
 const tgt=new THREE.Vector3(0,TY+.1,-.6);let az=0;const el=.55,rad=1.1;
-function setCam(){if(R.xr.isPresenting||window.camLock||titleOn)return;az+=DT*.12;const rr_=homeShow?.62:rad,ee=homeShow?.5:el;cam.position.set(tgt.x+rr_*Math.sin(az)*Math.cos(ee),tgt.y+rr_*Math.sin(ee),tgt.z+rr_*Math.cos(az)*Math.cos(ee));cam.lookAt(tgt)}
+function setCam(){if(R.xr.isPresenting||window.camLock||titleOn)return;az+=DT*.12;cam.position.set(tgt.x+rad*Math.sin(az)*Math.cos(el),tgt.y+rad*Math.sin(el),tgt.z+rad*Math.cos(az)*Math.cos(el));cam.lookAt(tgt)}
 
 /* ---------- VR (Quest) ---------- */
 /* Pince : deux mâchoires symétriques articulées sur un axe. Face intérieure exactement sur y=0 :
@@ -682,39 +656,13 @@ function pad(){const ss=R.xr.getSession();if(!ss)return;
   else if(d2&&!prev[k2]&&menuOpen&&hubView=='lv'){hubPage=Math.max(0,Math.min(TOT/20-1,hubPage+(a[2]>0?1:-1)));goView('lv')}
   else if(d2&&!prev[k2]&&!menuOpen){if(Lf)a[2]>0?nextP():prevP();else turnBoard(a[2]>0?1:-1)}prev[k2]=d2})}
 async function go(mr){try{if(!navigator.xr)throw new Error('WebXR absent');ac=ac||new AudioContext;ac.resume();const s=await navigator.xr.requestSession(mr?'immersive-ar':'immersive-vr',{optionalFeatures:['local-floor']});
- SV.st.sessions++;save();music(true);pendingPlace=8;showTitle(false);setGameVisible(true);cam.clearViewOffset();if(mode=='cus'&&homeShow){mode='lvl';cusDef=null}homeShow=false;level=SV.level;scene.background=mr?null:bgc;scene.fog=mr?null:fog0;floor.visible=!mr;$('home').classList.add('hide');
+ SV.st.sessions++;save();music(true);pendingPlace=8;showTitle(false);setGameVisible(true);scene.background=mr?null:bgc;scene.fog=mr?null:fog0;floor.visible=!mr;$('home').classList.add('hide');
  s.addEventListener('end',()=>{XBASE=XOFF=null;LYING=false;music(false);scene.background=bgc;scene.fog=fog0;floor.visible=true;toggleMenu(false);stopCredits(true);TP.m.visible=false;showHome(true)});
  R.xr.setReferenceSpaceType('local-floor');await R.xr.setSession(s);
  XBASE=R.xr.getReferenceSpace();XOFF=null;LYING=false;needAlign=true;if(XBASE&&XBASE.addEventListener)XBASE.addEventListener('reset',()=>{needAlign=true})}catch(e){$('hint').innerHTML=navigator.xr?'La VR n\'a pas pu démarrer : '+e.message:'Ouvre ce site dans le <b>navigateur du Meta Quest</b> pour jouer en VR'}}
-$('bVR').onclick=()=>{beep(660);go(false)};$('bMR').onclick=()=>{beep(660);go(true)};
+$('home').addEventListener('pointermove',e=>{const w=titlePick(e);titleHov=w&&w.userData.name!='CUBE'?w:null;$('home').style.cursor=titleHov?'pointer':'default'});
+$('home').addEventListener('click',e=>{if(e.target.id=='svBtn')return;const w=titlePick(e);if(!w||w.userData.name=='CUBE')return;beep(660);go(w.userData.name=='MR')});
 $('svBtn').onclick=e=>{e.stopPropagation();openStats()};
-/* médaillon du logo */
-(function drawBadge(){const c=$('badge'),x=c.getContext('2d'),C=220;x.clearRect(0,0,440,440);
- const P=['#ff3b3b','#ffb000','#2ecc40','#1e90ff','#b84dff','#ff5fb8','#00d2c8','#ff7a1a'];
- // anneau extérieur métallique
- let g=x.createLinearGradient(0,0,440,440);g.addColorStop(0,'#5b6680');g.addColorStop(.5,'#1a2033');g.addColorStop(1,'#495470');x.beginPath();x.arc(C,C,214,0,7);x.fillStyle=g;x.fill();
- // bande de segments colorés (comme des pièces)
- const n=36;for(let i=0;i<n;i++){const a0=i/n*Math.PI*2,a1=(i+.82)/n*Math.PI*2;x.beginPath();x.arc(C,C,204,a0,a1);x.arc(C,C,170,a1,a0,true);x.closePath();x.fillStyle=P[i%P.length];x.fill()}
- // bandeaux sombres pour le texte (haut et bas)
- const band=(a0,a1)=>{x.beginPath();x.arc(C,C,206,a0,a1);x.arc(C,C,168,a1,a0,true);x.closePath();x.fillStyle='rgba(8,10,20,.92)';x.fill();x.lineWidth=2;x.strokeStyle='rgba(255,255,255,.25)';x.stroke()};
- band(Math.PI*1.3,Math.PI*1.7);band(Math.PI*.18,Math.PI*.82);
- [214,206,168].forEach((r,i)=>{x.beginPath();x.arc(C,C,r,0,7);x.lineWidth=i?2:4;x.strokeStyle=i?'rgba(255,255,255,.35)':'#0b0e18';x.stroke()});
- // disque central
- g=x.createRadialGradient(C,C-40,10,C,C,166);g.addColorStop(0,'#26335e');g.addColorStop(1,'#070a16');x.beginPath();x.arc(C,C,166,0,7);x.fillStyle=g;x.fill();
- x.save();x.beginPath();x.arc(C,C,166,0,7);x.clip();x.strokeStyle='rgba(126,232,255,.08)';x.lineWidth=1;for(let k=-220;k<=220;k+=22){x.beginPath();x.moveTo(C+k,0);x.lineTo(C+k,440);x.stroke();x.beginPath();x.moveTo(0,C+k);x.lineTo(440,C+k);x.stroke()}x.restore();
- // lettre C en cubes (l'icône du jeu)
- const sh=(hex,f)=>{const v=parseInt(hex.slice(1),16),m=t=>Math.max(0,Math.min(255,Math.round(f>1?t+(255-t)*(f-1):t*f)));return'rgb('+m(v>>16)+','+m(v>>8&255)+','+m(v&255)+')'};
- const sz=34,d=12,ox=C-2*sz+8,oy=C+1.9*sz,ob=(X,Y,Z)=>[ox+X*sz-Z*d,oy-Y*sz+Z*d];
- const cells=[];['.###','#...','#...','#...','.###'].forEach((r,y)=>[...r].forEach((v,X)=>{if(v=='#')cells.push([X,4-y])}));const cols=['#ffd400','#ffd400','#ff3b3b','#ff3b3b','#2ecc40','#2ecc40','#1e90ff','#1e90ff','#1e90ff'];
- cells.sort((p,q)=>p[1]-q[1]||p[0]-q[0]).forEach(([X,Y],k)=>{const col=cols[[6,7,8,4,4,5,2,3,0][k]||0]||'#b84dff';
-  [[[X,Y+1,0],[X+1,Y+1,0],[X+1,Y+1,-1],[X,Y+1,-1],1.25],[[X+1,Y,0],[X+1,Y+1,0],[X+1,Y+1,-1],[X+1,Y,-1],.75],[[X,Y,0],[X+1,Y,0],[X+1,Y+1,0],[X,Y+1,0],1]].forEach(f=>{x.beginPath();f.slice(0,4).forEach((p,i)=>{const q=ob(...p);i?x.lineTo(...q):x.moveTo(...q)});x.closePath();x.fillStyle=sh(col,f[4]);x.fill();x.lineWidth=2;x.strokeStyle='rgba(0,0,0,.6)';x.stroke()})});
- // textes en arc
- const arc=(t,r,mid,top,font,fill)=>{x.save();x.font=font;x.textAlign='center';x.textBaseline='middle';const w=[...t].map(ch=>x.measureText(ch).width),tot=w.reduce((a,b)=>a+b,0);let a=mid-(top?1:-1)*tot/2/r;
-  [...t].forEach((ch,i)=>{const da=w[i]/r,aa=a+(top?1:-1)*da/2;x.save();x.translate(C+Math.cos(aa)*r,C+Math.sin(aa)*r);x.rotate(aa+(top?Math.PI/2:-Math.PI/2));x.lineWidth=6;x.strokeStyle='#000';x.strokeText(ch,0,0);x.fillStyle=fill;x.fillText(ch,0,0);x.restore();a+=(top?1:-1)*da});x.restore()};
- const tg=x.createLinearGradient(100,0,340,0);tg.addColorStop(0,'#7ee8ff');tg.addColorStop(.55,'#c4b5fd');tg.addColorStop(1,'#ff8fd1');
- arc('CUBE',186,-Math.PI/2,true,'900 34px system-ui,sans-serif',tg);
- arc('PUZZLE 3D · VR · MR',187,Math.PI/2,false,'800 20px system-ui,sans-serif','#ffd24a');
-})();
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight)});
 
 /* ===== JEU ALLONGÉ : la vue suit la réinitialisation Meta (appui long sur le bouton Meta) =====
@@ -1108,15 +1056,6 @@ function drawEditBoard(B){const x=B.x;bgBoard(x,1024,768);kicker(x,'ÉDITEUR DE 
  ['1. Gâchette dans la grille : pose les cubes · GRIP : prends la grille.','   Maintiens la gâchette et bouge la main pour peindre.','2. COULEUR (ou stick gauche/droite) : choisis sa couleur.','3. VALIDER PIÈCE (ou bouton A) : elle reste en place avec sa couleur.','4. ENREGISTRER : le jeu vérifie que le puzzle a une solution.','DÉFAIRE reprend une pièce · DÉCOUPE AUTO coupe la forme pour toi.'].forEach((t,i)=>{x.fillStyle=i%2&&i<4?'#8fa6cc':'#cfe0ff';x.font=(i%2&&i<4?'22px':'25px')+' sans-serif';x.fillText(t,56,494+i*42,912)});
  B.t.needsUpdate=true}
 
-let homeShow=false;
-function homeOffset(){if(!homeShow||R.xr.isPresenting)return;const w=innerWidth,h=innerHeight;if(w>760)cam.setViewOffset(w,h,-Math.min(300,w*.23),0,w,h);else cam.setViewOffset(w,h,0,h*.2,w,h)}
-function homeScene(){showTitle(false);TITLE.visible=false;homeShow=true;officialSets();BX=0;TY=1.05;BZ=-.85;FX=0;FZ=-1;tgt.set(BX,TY+.1,BZ);
- placePanels(new THREE.Vector3(BX,TY+.5,BZ+.55));mode='cus';cusDef=CAMP[33];load();HP.m.visible=false;tgt.set(BX,TY+.06,BZ);
- // la moitié des pièces déjà posées pour montrer le jeu en action
- validate(curL,1);const sol=SOL.get(curL);if(sol)sol.order.slice(0,Math.ceil(sol.order.length*.55)).forEach(([pi])=>{const p=pieces[pi],cs=curL.pieces[pi],ctr=cs.reduce((a,c)=>a.add(new THREE.Vector3(...c)),new THREE.Vector3).multiplyScalar(1/cs.length);
-  p.g.quaternion.identity();p.g.position.copy(cc([0,0,0])).add(ctr.multiplyScalar(S));p.body.position.copy(p.g.position);p.body.quaternion.copy(p.g.quaternion);p.body.type=CANNON.Body.STATIC;p.body.updateMassProperties()});
- homeOffset()}
-addEventListener('resize',homeOffset);
 /* ===================== ÉCRAN D'ACCUEIL 3D : « CUBE » et « VR » écrits avec des pièces ===================== */
 const FONT={C:['.###','#...','#...','#...','.###'],U:['#..#','#..#','#..#','#..#','.##.'],B:['###.','#..#','###.','#..#','###.'],E:['####','#...','###.','#...','####'],
  V:['#...#','#...#','.#.#.','.#.#.','..#..'],M:['#...#','##.##','#.#.#','#...#','#...#'],R:['###.','#..#','###.','#.#.','#..#']};
@@ -1213,8 +1152,8 @@ function startCredits(roll){inCredits=true;cT=0;credRoll=!!roll;cPage=0;cHov=nul
 function stopCredits(){if(!inCredits)return;inCredits=false;CPm.visible=false;CL.m.visible=false;$('credits').classList.add('hide');ctrls.forEach(c=>c.userData.laser.visible=false);if(credFromHub&&R.xr.isPresenting){credFromHub=false;toggleMenu(true,false)}credFromHub=false}
 
 /* ---------- accueil 2D ---------- */
-function syncHome(){checkTrophies();const pr=$('prof');if(pr){const pl=plevel(SV.xp),tc=trophyCounts();pr.innerHTML='🎖 <b>'+curTitle()+'</b> · niveau '+pl.n+' · ★ '+totalStars()+' · 🏆 '+tc.tot+'/'+tc.max+(lvDone()?' · '+lvDone()+'/'+TOT+' niveaux':'')}}
-function showHome(reset){if(!R.xr.isPresenting)music(false);$('home').classList.remove('hide');syncHome();homeScene();return;if(reset||mode=='tuto'){BX=0;TY=1.05;BZ=-.85;FX=0;FZ=-1;tgt.set(BX,TY+.1,BZ);placePanels(new THREE.Vector3(BX,TY+.5,BZ+.55));if(mode=='tuto')mode='lvl';load()}}
+function syncHome(){checkTrophies()}
+function showHome(reset){if(!R.xr.isPresenting)music(false);$('home').classList.remove('hide');syncHome();showTitle(true);if(reset||mode=='tuto'){BX=0;TY=1.05;BZ=-.85;FX=0;FZ=-1;tgt.set(BX,TY+.1,BZ);placePanels(new THREE.Vector3(BX,TY+.5,BZ+.55));if(mode=='tuto')mode='lvl';load()}}
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{const m=b.closest('.modal');if(m.id=='credits')stopCredits(true);m.classList.add('hide')});
 function openStats(){const s=SV.st,r=rankOf(SV.xp),lv=Object.keys(SV.done).filter(k=>+k<=TOT).length;
  const pl=plevel(SV.xp),tc=trophyCounts();let h='<div class="kv">'+[['Titre',curTitle()],['Niveau joueur',pl.n+' ('+pl.into+'/'+pl.need+' XP)'],['XP totale',SV.xp],['Trophées',tc.tot+' / '+tc.max+' (🥉'+tc.b+' 🥈'+tc.a+' 🥇'+tc.o+' ★'+tc.s+')'],['Étoiles',totalStars()+' / '+TOT*3],['Niveaux',lv+' / '+TOT],['Puzzles résolus',s.solved],['Aléatoires',s.rnd],['Perso',s.cus],['Meilleur temps',s.best?fmt(s.best):'—'],['Temps de jeu',fmt(s.time)],['Pièces posées',s.placed],['Prises',s.grabs],['Rotations',s.spins],['Challenge',SV.ch.i+' / '+TOT],['Record Challenge',SV.ch.best?fmt(SV.ch.best):'—'],['Challenges gagnés',SV.ch.wins]].map(a=>'<div><small>'+a[0]+'</small><b>'+a[1]+'</b></div>').join('')+'</div>';
@@ -1276,7 +1215,7 @@ $('eImp').onclick=()=>{const s=prompt('Colle le code du puzzle (CUBE1:...)');if(
 const clock=new THREE.Clock;let hudT=0;
 syncHome();placePanels(new THREE.Vector3(BX,TY+.5,BZ+.55));load(level);
 addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>document.hidden&&save());
-homeScene();
+showTitle(true);
 R.setAnimationLoop((tm,frame)=>{xrAlignTick(frame);alignPlaceTick();
  const dt=Math.min(clock.getDelta(),.05)||.016;DT=dt;pad();
  const playing=R.xr.isPresenting&&!menuOpen&&!inCredits;audioTick(dt);
